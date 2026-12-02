@@ -166,13 +166,15 @@ export async function flag(leadId: number, reason: string) {
 export async function getSettings() {
   const rows = await q<{ key: string; value: unknown }>("select key, value from settings");
   const out: Record<string, unknown> = {};
-  for (const r of rows) out[r.key] = typeof r.value === "string" && /^[\[{"]/.test(r.value) ? safeParse(r.value) : r.value;
+  // Depending on the database driver a stored value comes back parsed or as its JSON text.
+  for (const r of rows) out[r.key] = typeof r.value === "string" ? safeParse(r.value) : r.value;
+  const num = (v: unknown, fallback: number) => (v !== null && v !== "" && typeof v !== "boolean" && Number.isFinite(Number(v)) ? Number(v) : fallback);
   return {
-    autoSend: out.auto_send !== false,
-    paymentDetails: typeof out.payment_details === "string" ? out.payment_details : "",
-    hostingRenewal: typeof out.hosting_renewal === "number" ? out.hosting_renewal : 0,
-    followUpDays: typeof out.follow_up_days === "number" ? out.follow_up_days : 2,
-    maxFollowUps: typeof out.max_follow_ups === "number" ? out.max_follow_ups : 2,
+    autoSend: out.auto_send !== false && out.auto_send !== "false",
+    paymentDetails: typeof out.payment_details === "string" || typeof out.payment_details === "number" ? String(out.payment_details) : "",
+    hostingRenewal: num(out.hosting_renewal, 0),
+    followUpDays: num(out.follow_up_days, 2),
+    maxFollowUps: num(out.max_follow_ups, 2),
   };
 }
 export type Settings = Awaited<ReturnType<typeof getSettings>>;
