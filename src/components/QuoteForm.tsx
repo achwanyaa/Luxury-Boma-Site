@@ -2,15 +2,23 @@
 
 import { useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { addOns, packages, propertyTypes } from "@/lib/content";
+import { addOns, commercialTypes, packages, propertyTypes, sizeBands, type SizeBand } from "@/lib/content";
+import { enquiryMessage, type Enquiry } from "@/lib/enquiry";
 import { whatsappLink } from "@/lib/site";
 
-type Errors = Partial<Record<"type" | "wants" | "location" | "name", string>>;
+// A short reference the WhatsApp message carries, so it can be matched to this form.
+function newRef() {
+  const letters = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+  const bytes = crypto.getRandomValues(new Uint8Array(5));
+  return Array.from(bytes, (b) => letters[b % letters.length]).join("");
+}
+
+type Errors = Partial<Record<"type" | "size" | "wants" | "location" | "name" | "phone", string>>;
 
 export default function QuoteForm() {
   const preset = useSearchParams().get("package");
   const [type, setType] = useState("");
-  const [size, setSize] = useState("");
+  const [size, setSize] = useState<SizeBand | "">("");
   const [wants, setWants] = useState<string[]>(() => {
     const match = packages.find((p) => p.id === preset);
     return match ? [match.name] : [];
@@ -18,11 +26,13 @@ export default function QuoteForm() {
   const [location, setLocation] = useState("");
   const [date, setDate] = useState("");
   const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
   const [notes, setNotes] = useState("");
   const [errors, setErrors] = useState<Errors>({});
   const [sent, setSent] = useState("");
 
-  const commercial = type === "Commercial" || type === "Showroom";
+  const commercial = commercialTypes.includes(type);
+  const bands = sizeBands.filter((b) => b.commercial === commercial);
   const toggle = (label: string) => setWants((w) => (w.includes(label) ? w.filter((x) => x !== label) : [...w, label]));
   const clear = (key: keyof Errors) => setErrors((e) => ({ ...e, [key]: undefined }));
 
@@ -30,23 +40,18 @@ export default function QuoteForm() {
     e.preventDefault();
     const found: Errors = {};
     if (!type) found.type = "Choose a property type.";
+    if (!size) found.size = "Choose the closest size.";
     if (wants.length === 0) found.wants = "Choose at least one.";
     if (!location.trim()) found.location = "Enter where the property is.";
     if (!name.trim()) found.name = "Enter your name.";
+    if (phone.replace(/\D/g, "").length < 9) found.phone = "Enter your WhatsApp number.";
     setErrors(found);
     if (Object.keys(found).length > 0) return;
 
-    const lines = [
-      "Hello Luxuryboma, I'd like a quote.",
-      "",
-      `Property: ${type}${size.trim() ? `, ${size.trim()}` : ""}`,
-      `Location: ${location.trim()}`,
-      `Interested in: ${wants.join(", ")}`,
-      date ? `Preferred shoot date: ${date}` : "",
-      `Name: ${name.trim()}`,
-      notes.trim() ? `Notes: ${notes.trim()}` : "",
-    ].filter((l, i) => l !== "" || i === 1);
-    const link = whatsappLink(lines.join("\n"));
+    const enquiry: Enquiry = { ref: newRef(), propertyType: type, sizeBand: size, sizeText: "", location: location.trim(), wants, shootDate: date, name: name.trim(), phone: phone.trim(), notes: notes.trim() };
+    // Saved in the background, so the enquiry reaches us even if WhatsApp is never sent.
+    fetch("/api/enquiry", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(enquiry), keepalive: true }).catch(() => {});
+    const link = whatsappLink(enquiryMessage(enquiry));
     setSent(link);
     window.open(link, "_blank", "noopener,noreferrer");
   }
@@ -81,6 +86,8 @@ export default function QuoteForm() {
               className={`chip ${type === t ? "chip-on" : ""}`}
               onClick={() => {
                 setType(t);
+                // Homes are sized by bedrooms and business space by area, so the choice resets.
+                if (commercialTypes.includes(t) !== commercial) setSize("");
                 clear("type");
               }}
             >
@@ -91,12 +98,26 @@ export default function QuoteForm() {
         {errors.type && <p className="mt-2 text-sm text-red-300">{errors.type}</p>}
       </fieldset>
 
-      <div>
-        <label htmlFor="size" className="font-display text-2xl text-cream">
-          2. How big is it?
-        </label>
-        <input id="size" className="field mt-4" value={size} onChange={(e) => setSize(e.target.value)} placeholder={commercial ? "450 square metres" : "3 bedrooms"} />
-      </div>
+      <fieldset>
+        <legend className="font-display text-2xl text-cream">2. How big is it?</legend>
+        <div className="mt-4 flex flex-wrap gap-2">
+          {bands.map((b) => (
+            <button
+              key={b.id}
+              type="button"
+              aria-pressed={size === b.id}
+              className={`chip ${size === b.id ? "chip-on" : ""}`}
+              onClick={() => {
+                setSize(b.id);
+                clear("size");
+              }}
+            >
+              {b.label}
+            </button>
+          ))}
+        </div>
+        {errors.size && <p className="mt-2 text-sm text-red-300">{errors.size}</p>}
+      </fieldset>
 
       <fieldset>
         <legend className="font-display text-2xl text-cream">3. What would you like?</legend>
@@ -157,23 +178,45 @@ export default function QuoteForm() {
         </div>
       </div>
 
-      <div>
-        <label htmlFor="name" className="font-display text-2xl text-cream">
-          5. Your name
-        </label>
-        <input
-          id="name"
-          className="field mt-4"
-          value={name}
-          onChange={(e) => {
-            setName(e.target.value);
-            clear("name");
-          }}
-          placeholder="Wanjiru Kamau"
-          autoComplete="name"
-          aria-invalid={Boolean(errors.name)}
-        />
-        {errors.name && <p className="mt-2 text-sm text-red-300">{errors.name}</p>}
+      <div className="grid gap-6 sm:grid-cols-2">
+        <div>
+          <label htmlFor="name" className="font-display text-2xl text-cream">
+            5. Your name
+          </label>
+          <input
+            id="name"
+            className="field mt-4"
+            value={name}
+            onChange={(e) => {
+              setName(e.target.value);
+              clear("name");
+            }}
+            placeholder="Wanjiru Kamau"
+            autoComplete="name"
+            aria-invalid={Boolean(errors.name)}
+          />
+          {errors.name && <p className="mt-2 text-sm text-red-300">{errors.name}</p>}
+        </div>
+        <div>
+          <label htmlFor="phone" className="font-display text-2xl text-cream">
+            WhatsApp number
+          </label>
+          <input
+            id="phone"
+            type="tel"
+            inputMode="tel"
+            className="field mt-4"
+            value={phone}
+            onChange={(e) => {
+              setPhone(e.target.value);
+              clear("phone");
+            }}
+            placeholder="0712 345 678"
+            autoComplete="tel"
+            aria-invalid={Boolean(errors.phone)}
+          />
+          {errors.phone && <p className="mt-2 text-sm text-red-300">{errors.phone}</p>}
+        </div>
       </div>
 
       <div>

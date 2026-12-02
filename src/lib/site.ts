@@ -6,6 +6,8 @@ export const site = {
   description:
     "Luxuryboma is a Nairobi real estate media studio. One visit produces a virtual tour, dollhouse view, 2D and 3D floor plans, virtual staging and 3D model files.",
   city: "Nairobi, Kenya",
+  // Public address of the site, used in links sent to clients.
+  url: process.env.NEXT_PUBLIC_SITE_URL || "https://luxuryboma.vercel.app",
   // WhatsApp number in international format, digits only.
   whatsapp: "254792455289",
   whatsappDisplay: "+254 792 455 289",

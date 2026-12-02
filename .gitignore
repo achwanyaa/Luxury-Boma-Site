@@ -45,3 +45,11 @@ next-env.d.ts
 
 .vercel
 .env*
+
+# private quotes, never published
+/quotes/
+
+# local database and private prices
+/.data/
+/private/
+!.env.example

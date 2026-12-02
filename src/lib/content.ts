@@ -119,4 +119,19 @@ export const steps: { title: string; text: string }[] = [
   { title: "Deliver", text: "You receive a share link, embed code and files, on a delivery date agreed for your project." },
 ];
 
-export const propertyTypes = ["Apartment", "House", "Commercial", "Showroom", "Hospitality", "Other"] as const;
+// Size bands a quote is priced on. Homes are sized by bedrooms, business space by floor area.
+export type SizeBand = "studio-1" | "bed-2-3" | "bed-4-5" | "villa" | "com-500" | "com-1500" | "com-large";
+
+export const sizeBands: { id: SizeBand; label: string; short: string; commercial: boolean }[] = [
+  { id: "studio-1", label: "Studio or 1 bedroom", short: "studio or 1 bedroom", commercial: false },
+  { id: "bed-2-3", label: "2 to 3 bedrooms", short: "2 to 3 bedroom", commercial: false },
+  { id: "bed-4-5", label: "4 to 5 bedrooms", short: "4 to 5 bedroom", commercial: false },
+  { id: "villa", label: "Villa or larger home", short: "villa", commercial: false },
+  { id: "com-500", label: "Up to 500 square metres", short: "up to 500 m²", commercial: true },
+  { id: "com-1500", label: "500 to 1,500 square metres", short: "500 to 1,500 m²", commercial: true },
+  { id: "com-large", label: "Over 1,500 square metres", short: "over 1,500 m²", commercial: true },
+];
+
+export const commercialTypes = ["Commercial", "Showroom", "Hospitality"];
+
+export const propertyTypes =["Apartment", "House", "Commercial", "Showroom", "Hospitality", "Other"] as const;

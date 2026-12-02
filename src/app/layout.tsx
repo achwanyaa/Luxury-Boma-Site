@@ -1,9 +1,6 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond, Jost } from "next/font/google";
 import "./globals.css";
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
-import MobileBar from "@/components/MobileBar";
 import { site } from "@/lib/site";
 import { Analytics } from "@vercel/analytics/next";
 
@@ -27,16 +24,12 @@ export const metadata: Metadata = {
   description: site.description,
 };
 
+// The public pages and the admin panel each add their own header and footer.
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${cormorant.variable} ${jost.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
-        <Header />
-        <main className="flex-1">{children}</main>
-        <Footer />
-        {/* Room for the phone action bar, so it never covers the end of the page. */}
-        <div className="h-20 md:hidden" aria-hidden="true" />
-        <MobileBar />
+        {children}
         <Analytics />
       </body>
     </html>
