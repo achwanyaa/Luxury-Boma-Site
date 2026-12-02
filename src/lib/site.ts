@@ -2,9 +2,9 @@
 export const site = {
   name: "Luxuryboma",
   tagline: "Real estate media",
-  line: "Tours, film and staging that sell property before the viewing.",
+  line: "Sell or let the property before the first viewing.",
   description:
-    "Luxuryboma is a Nairobi real estate media studio. One visit produces a virtual tour, dollhouse view, 2D and 3D floor plans, virtual staging and 3D model files.",
+    "Buyers and tenants walk through your property on their phone, from Nairobi or abroad. Luxuryboma makes virtual tours, floor plans, staging, film and 3D for homes, godowns and commercial space in Kenya.",
   city: "Nairobi, Kenya",
   // Public address of the site, used in links sent to clients.
   url: process.env.NEXT_PUBLIC_SITE_URL || "https://luxuryboma.vercel.app",
