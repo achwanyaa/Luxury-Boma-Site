@@ -41,7 +41,10 @@ export function leave(entry: TourEntry) {
   }
 }
 
-/** The visitor tapped this tour: load it now, pausing any background loading. */
+/**
+ * Load this tour now, pausing any background loading. Used when the visitor taps a
+ * tour, and for the tour at the top of the page.
+ */
 export function prioritise(entry: TourEntry) {
   entry.locked = true;
   const i = waiting.indexOf(entry);

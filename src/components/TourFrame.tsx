@@ -7,11 +7,11 @@ import { enter, leave, loadEnded, loadingNow, loadStarted, prioritise, type Tour
 // The tour is another site, and it gives this page no signal when its own loading
 // screen has finished. So the wait is an allowance, made deliberately generous and
 // stretched for slow connections and for a machine that is loading two tours at once.
-const MIN_WAIT_MS = 12000;
+const MIN_WAIT_MS = 13000;
 const MAX_WAIT_MS = 35000;
 
 function allowance(pageTookMs: number) {
-  let wait = Math.max(MIN_WAIT_MS, pageTookMs * 5);
+  let wait = Math.max(MIN_WAIT_MS, pageTookMs * 4);
   const conn = (navigator as Navigator & { connection?: { effectiveType?: string; downlink?: number } }).connection;
   const slow = conn?.effectiveType === "3g" || conn?.effectiveType === "2g" || conn?.effectiveType === "slow-2g" || (conn?.downlink ?? 10) < 1.5;
   if (slow) wait *= 1.5;
@@ -24,7 +24,10 @@ function allowance(pageTookMs: number) {
 // tap fades into the walkable tour, not into the tour's loading screen.
 export default function TourFrame({ url, title, image, priority = false }: { url: string; title: string; image?: string; priority?: boolean }) {
   const box = useRef<HTMLDivElement>(null);
-  const [warm, setWarm] = useState(false); // tour is loading underneath the still
+  // Tour is loading underneath the still. The tour at the top of the page is part of
+  // the first HTML the browser receives, so it starts loading with the page itself
+  // instead of waiting for the page's own code to run.
+  const [warm, setWarm] = useState(priority);
   const [ready, setReady] = useState(false); // tour has had time to finish its own loading screen
   const [opened, setOpened] = useState(false); // visitor asked to walk through
   const startedAt = useRef(0);
@@ -57,9 +60,21 @@ export default function TourFrame({ url, title, image, priority = false }: { url
 
     const el = box.current;
     const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    // The tour at the top of the page loads first and is never dropped.
+    if (priority) {
+      prioritise(me);
+      // Its page may have arrived before this code ran, in which case the browser's
+      // "loaded" notice was missed: start the wait from now. A later notice replaces it.
+      timer.current = setTimeout(() => {
+        setReady(true);
+        if (counted.current) loadEnded();
+        counted.current = false;
+        leave(me);
+      }, MIN_WAIT_MS);
+    }
     // Visitor asked their browser to save data: load on tap only.
     const io =
-      el && !conn?.saveData
+      el && !conn?.saveData && !priority
         ? new IntersectionObserver(
             ([seen]) => {
               if (seen.isIntersecting) enter(me);
@@ -80,7 +95,7 @@ export default function TourFrame({ url, title, image, priority = false }: { url
       leave(me);
       stopCounting();
     };
-  }, []);
+  }, [priority]);
 
   function open() {
     setOpened(true);

@@ -7,8 +7,8 @@ export const site = {
     "Luxuryboma is a Nairobi real estate media studio. One visit produces a virtual tour, dollhouse view, 2D and 3D floor plans, virtual staging and 3D model files.",
   city: "Nairobi, Kenya",
   // WhatsApp number in international format, digits only.
-  whatsapp: "254745320801",
-  whatsappDisplay: "+254 745 320 801",
+  whatsapp: "254792455289",
+  whatsappDisplay: "+254 792 455 289",
   // Leave empty to hide the email line.
   email: "",
 };

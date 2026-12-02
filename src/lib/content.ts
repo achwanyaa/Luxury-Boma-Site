@@ -27,16 +27,16 @@ export const packages: {
     name: "Tour",
     kind: "One-off",
     summary: "The property, walkable online.",
-    bestFor: "Agents and landlords with a single listing.",
+    bestFor: "Agents and landlords with a single property.",
     includes: ["Virtual tour with share link and embed code", "Dollhouse view", "2D floor plan"],
   },
   {
     id: "listing",
     name: "Listing",
     kind: "One-off",
-    summary: "Everything a listing needs to stand out.",
-    bestFor: "Empty units and homes going to market.",
-    includes: ["Everything in Tour", "3D floor plan", "Virtual staging of empty rooms", "Listing copy"],
+    summary: "Everything you need to advertise a property for sale or rent.",
+    bestFor: "Empty units and homes about to be advertised.",
+    includes: ["Everything in Tour", "3D floor plan", "Empty rooms furnished digitally (virtual staging)", "Written advert description, ready to post"],
   },
   {
     id: "twin",
@@ -66,7 +66,7 @@ export const packages: {
 export const addOns: { id: string; name: string; text: string }[] = [
   { id: "walkable", name: "Walkable 3D home", text: "A free-roam version of the property that visitors move through like a game." },
   { id: "hook", name: "Concept hook shots", text: "Attention-grabbing opening shots for social, built around the real property." },
-  { id: "page", name: "Scroll-through property page", text: "A landing page for one flagship listing, where scrolling moves through the home." },
+  { id: "page", name: "Scroll-through property page", text: "A landing page for one flagship property, where scrolling moves through the home." },
   { id: "presenter", name: "Presenter avatar", text: "A consistent on-screen host for your channel's property videos." },
 ];
 
@@ -102,8 +102,8 @@ export type Project = {
 };
 
 export const projects: Project[] = [
-  { slug: "greenville-gardens", title: "Greenville Gardens 3-bed", client: "Residential listing", place: "Westlands, Nairobi", sector: "real-estate", tourUrl: "https://realsee.ai/qjMMwkZK", image: "/work/greenville-gardens.webp", featured: true },
-  { slug: "onlyou-elgeyo", title: "Onlyou Elgeyo", client: "Residential listing", place: "Kilimani, Nairobi", sector: "real-estate", tourUrl: "https://realsee.ai/7kyyNwq8", image: "/work/onlyou-elgeyo.webp", featured: true },
+  { slug: "greenville-gardens", title: "Greenville Gardens 3-bed", client: "Residential property", place: "Westlands, Nairobi", sector: "real-estate", tourUrl: "https://realsee.ai/qjMMwkZK", image: "/work/greenville-gardens.webp", featured: true },
+  { slug: "onlyou-elgeyo", title: "Onlyou Elgeyo", client: "Residential property", place: "Kilimani, Nairobi", sector: "real-estate", tourUrl: "https://realsee.ai/7kyyNwq8", image: "/work/onlyou-elgeyo.webp", featured: true },
   { slug: "al-husnain-nairobi", title: "Nairobi showroom", client: "Al Husnain Motors", place: "Ngong Road, Nairobi", sector: "showroom", tourUrl: "https://realsee.ai/XN33xYRg", image: "/work/al-husnain.webp", featured: true },
   { slug: "al-husnain-mombasa", title: "Mombasa showroom", client: "Al Husnain Motors", place: "Mombasa", sector: "showroom", tourUrl: "https://realsee.ai/z7RRAeVL", image: "/work/al-husnain.webp" },
   { slug: "al-husnain-kisumu", title: "Kisumu showroom", client: "Al Husnain Motors", place: "Kisumu", sector: "showroom", tourUrl: "https://realsee.ai/jmxxODyM", image: "/work/al-husnain.webp" },
