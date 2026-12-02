@@ -7,7 +7,8 @@ import { deliverables, projects, steps } from "@/lib/content";
 import { site } from "@/lib/site";
 
 export default function Home() {
-  const hero = projects[0];
+  // The tour shown at the top of the home page. Change the slug to feature another project.
+  const hero = projects.find((p) => p.slug === "onlyou-elgeyo") ?? projects[0];
   const featured = projects.filter((p) => p.featured);
   const others = [projects.find((p) => p.sector === "showroom" && !p.featured), projects.find((p) => p.sector === "hospitality")].filter((p) => p !== undefined);
 
