@@ -5,6 +5,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import MobileBar from "@/components/MobileBar";
 import { site } from "@/lib/site";
+import { Analytics } from "@vercel/analytics/next";
 
 const cormorant = Cormorant_Garamond({
   variable: "--font-cormorant",
@@ -36,6 +37,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {/* Room for the phone action bar, so it never covers the end of the page. */}
         <div className="h-20 md:hidden" aria-hidden="true" />
         <MobileBar />
+        <Analytics />
       </body>
     </html>
   );
