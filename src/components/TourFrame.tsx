@@ -2,58 +2,106 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import { enter, leave, loadEnded, loadingNow, loadStarted, prioritise, type TourEntry } from "@/lib/tourQueue";
 
-// How long the tour's own loading screen usually lasts after its page has loaded.
-// We cannot see inside the tour (it is another site), so this is a measured allowance.
-const SETTLE_MS = 4000;
+// The tour is another site, and it gives this page no signal when its own loading
+// screen has finished. So the wait is an allowance, made deliberately generous and
+// stretched for slow connections and for a machine that is loading two tours at once.
+const MIN_WAIT_MS = 12000;
+const MAX_WAIT_MS = 35000;
+
+function allowance(pageTookMs: number) {
+  let wait = Math.max(MIN_WAIT_MS, pageTookMs * 5);
+  const conn = (navigator as Navigator & { connection?: { effectiveType?: string; downlink?: number } }).connection;
+  const slow = conn?.effectiveType === "3g" || conn?.effectiveType === "2g" || conn?.effectiveType === "slow-2g" || (conn?.downlink ?? 10) < 1.5;
+  if (slow) wait *= 1.5;
+  if (loadingNow() > 1) wait *= 1.6;
+  return Math.min(MAX_WAIT_MS, wait);
+}
 
 // Shows a still, and loads the live tour underneath it while the visitor is looking at
-// the still. By the time they tap, the tour is already running, so the still fades
-// straight into the walkable tour instead of into the tour's loading screen.
+// the still. The still only lifts once the tour has had time to finish loading, so a
+// tap fades into the walkable tour, not into the tour's loading screen.
 export default function TourFrame({ url, title, image, priority = false }: { url: string; title: string; image?: string; priority?: boolean }) {
   const box = useRef<HTMLDivElement>(null);
   const [warm, setWarm] = useState(false); // tour is loading underneath the still
-  const [ready, setReady] = useState(false); // tour has finished its own loading screen
+  const [ready, setReady] = useState(false); // tour has had time to finish its own loading screen
   const [opened, setOpened] = useState(false); // visitor asked to walk through
-  const settle = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const openedRef = useRef(false);
+  const startedAt = useRef(0);
+  const counted = useRef(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const entry = useRef<TourEntry | null>(null);
 
   useEffect(() => {
-    const el = box.current;
-    if (!el) return;
-    const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-    if (conn?.saveData) return; // visitor asked their browser to save data: load on tap only
-
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) setWarm(true);
-        // Scrolled away without opening it: let the tour go, so a phone never
-        // holds several tours in memory at once.
-        else if (!openedRef.current) {
-          setWarm(false);
-          setReady(false);
-        }
+    const stopCounting = () => {
+      if (counted.current) loadEnded();
+      counted.current = false;
+      if (timer.current) clearTimeout(timer.current);
+    };
+    const me: TourEntry = {
+      id: Symbol("tour"),
+      locked: false,
+      start: () => {
+        startedAt.current = performance.now();
+        if (!counted.current) loadStarted();
+        counted.current = true;
+        setWarm(true);
       },
-      { threshold: 0.4 },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
+      drop: () => {
+        stopCounting();
+        setWarm(false);
+        setReady(false);
+      },
+    };
+    entry.current = me;
 
-  useEffect(() => () => {
-    if (settle.current) clearTimeout(settle.current);
+    const el = box.current;
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    // Visitor asked their browser to save data: load on tap only.
+    const io =
+      el && !conn?.saveData
+        ? new IntersectionObserver(
+            ([seen]) => {
+              if (seen.isIntersecting) enter(me);
+              else if (!me.locked) {
+                // Scrolled away without opening it: let the tour go, so a phone
+                // never holds several tours in memory at once.
+                leave(me);
+                me.drop();
+              }
+            },
+            { threshold: 0.4 },
+          )
+        : null;
+    if (io && el) io.observe(el);
+
+    return () => {
+      io?.disconnect();
+      leave(me);
+      stopCounting();
+    };
   }, []);
 
   function open() {
-    openedRef.current = true;
-    setWarm(true);
     setOpened(true);
+    if (entry.current) prioritise(entry.current);
+  }
+
+  function loaded() {
+    const wait = allowance(performance.now() - startedAt.current);
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(() => {
+      setReady(true);
+      if (counted.current) loadEnded();
+      counted.current = false;
+      if (entry.current) leave(entry.current); // let the next tour start loading
+    }, wait);
   }
 
   const showTour = opened && ready;
 
   return (
-    <div ref={box} className="relative aspect-[4/5] w-full sm:aspect-[16/10] overflow-hidden rounded-2xl border border-line bg-panel">
+    <div ref={box} className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl border border-line bg-panel sm:aspect-[16/10]">
       {warm && (
         <iframe
           src={url}
@@ -63,18 +111,13 @@ export default function TourFrame({ url, title, image, priority = false }: { url
           allowFullScreen
           inert={!showTour}
           tabIndex={showTour ? 0 : -1}
-          onLoad={() => {
-            if (settle.current) clearTimeout(settle.current);
-            settle.current = setTimeout(() => setReady(true), SETTLE_MS);
-          }}
+          onLoad={loaded}
         />
       )}
 
       <button
         type="button"
         onClick={open}
-        onPointerEnter={() => setWarm(true)}
-        onFocus={() => setWarm(true)}
         disabled={opened}
         aria-label={`Walk through the live tour of ${title}`}
         className={`group absolute inset-0 h-full w-full text-left transition-opacity duration-700 ${showTour ? "pointer-events-none opacity-0" : "opacity-100"}`}
