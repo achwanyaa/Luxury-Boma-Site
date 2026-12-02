@@ -11,7 +11,7 @@ export const deliverables: { id: DeliverableId; title: string; text: string }[] 
   { id: "model", title: "3D model files", text: "The captured model exported as OBJ or PLY for architects and designers." },
 ];
 
-export type PackageId = "tour" | "listing" | "twin" | "film";
+export type PackageId = "tour" | "listing" | "launch" | "film";
 
 export const packages: {
   id: PackageId;
@@ -39,12 +39,12 @@ export const packages: {
     includes: ["Everything in Tour", "3D floor plan", "Empty rooms furnished digitally (virtual staging)", "Written advert description, ready to post"],
   },
   {
-    id: "twin",
-    name: "Digital twin",
+    id: "launch",
+    name: "Launch",
     kind: "One-off",
-    summary: "The full capture, including the model itself.",
-    bestFor: "Developers, architects and commercial owners.",
-    includes: ["Everything in Listing", "3D model files (OBJ, PLY)", "Layout visuals for commercial space"],
+    summary: "The full campaign for a property going to market.",
+    bestFor: "Developers and agents launching a property or a new block.",
+    includes: ["Everything in Listing", "A property film", "4 short cutdowns for social media"],
   },
   {
     id: "film",
@@ -64,6 +64,7 @@ export const packages: {
 ];
 
 export const addOns: { id: string; name: string; text: string }[] = [
+  { id: "model", name: "3D model files", text: "The captured model exported as OBJ or PLY, for architects and designers to work from." },
   { id: "walkable", name: "Walkable 3D home", text: "A free-roam version of the property that visitors move through like a game." },
   { id: "hook", name: "Concept hook shots", text: "Attention-grabbing opening shots for social, built around the real property." },
   { id: "page", name: "Scroll-through property page", text: "A landing page for one flagship property, where scrolling moves through the home." },
@@ -72,7 +73,7 @@ export const addOns: { id: string; name: string; text: string }[] = [
 
 export const terms: { title: string; text: string }[] = [
   { title: "Quotes", text: "Every project is quoted after an enquiry, based on the property's type and size." },
-  { title: "Payment", text: "One-off work is paid in full before the shoot. Monthly work is invoiced in advance." },
+  { title: "Payment", text: "One-off work is paid 50% before the shoot and 50% before delivery. Monthly work is invoiced in advance." },
   { title: "Ad spend", text: "You pay advertising platforms directly. We manage the campaigns; you control the spend." },
   { title: "Approvals", text: "You approve every post and every staged or generated scene before it goes live." },
   { title: "Staged content", text: "Staged and generated content is always labelled, and the building itself is never altered." },

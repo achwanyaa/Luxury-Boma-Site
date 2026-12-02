@@ -52,7 +52,7 @@ export default function Home() {
           ))}
         </div>
         <p className="mt-4 text-sm text-mute">
-          Which of these you receive depends on the package. <Link href="/packages" className="text-gold hover:text-cream">Compare packages</Link>
+          Which of these you receive depends on the package and any add-ons.<Link href="/packages" className="text-gold hover:text-cream">Compare packages</Link>
         </p>
       </section>
 

@@ -5,7 +5,7 @@ import { addOns, packages, terms } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Packages",
-  description: "Four ways to work with Luxuryboma: Tour, Listing, Digital twin, and monthly Film and social. Every project is quoted on enquiry.",
+  description: "Four ways to work with Luxuryboma: Tour, Listing, Launch, and monthly Film and social. Every project is quoted on enquiry.",
 };
 
 export default function PackagesPage() {
