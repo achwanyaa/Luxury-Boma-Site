@@ -1,0 +1,67 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-ink: #14171a;
+  --color-panel: #1b2024;
+  --color-raised: #232a2f;
+  --color-gold: #dcb65e;
+  --color-gold-deep: #b48b3a;
+  --color-cream: #f4efe4;
+  --color-mute: #a9a69c;
+  --color-line: #dcb65e2e;
+  --font-display: var(--font-cormorant), Georgia, serif;
+  --font-sans: var(--font-jost), system-ui, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-ink);
+  color: var(--color-cream);
+  font-family: var(--font-sans);
+}
+
+::selection {
+  background: var(--color-gold);
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 3px;
+}
+
+@layer components {
+  .wrap {
+    @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
+  }
+  .eyebrow {
+    @apply text-xs font-medium uppercase tracking-[0.28em] text-gold;
+  }
+  .display {
+    @apply font-display font-medium leading-[1.05] tracking-tight text-cream;
+  }
+  .btn-gold {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-gold px-6 py-3 text-sm font-medium tracking-wide text-ink transition-colors hover:bg-cream;
+  }
+  .btn-gold-sm {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-gold px-5 py-2.5 text-sm font-medium tracking-wide text-ink transition-colors hover:bg-cream;
+  }
+  .btn-line {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-gold/40 px-6 py-3 text-sm font-medium tracking-wide text-gold transition-colors hover:border-gold hover:bg-gold/10;
+  }
+  .card {
+    @apply rounded-2xl border border-line bg-panel;
+  }
+  .field {
+    @apply w-full rounded-xl border border-line bg-ink px-4 py-3 text-base text-cream placeholder:text-mute/70 focus:border-gold focus:outline-none;
+  }
+  .chip {
+    @apply cursor-pointer rounded-full border border-line px-4 py-2 text-sm text-cream transition-colors hover:border-gold/70;
+  }
+  .chip-on {
+    @apply border-gold bg-gold text-ink hover:border-gold;
+  }
+}
