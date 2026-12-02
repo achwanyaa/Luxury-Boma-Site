@@ -88,4 +88,28 @@ create table if not exists rate_hits (
   at timestamptz not null default now()
 );
 create index if not exists rate_hits_idx on rate_hits (bucket, at);
+
+create table if not exists prospects (
+  id serial primary key,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  status text not null default 'new',
+  kind text not null default 'agency',
+  name text not null default '',
+  company text not null default '',
+  phone text not null default '',
+  email text not null default '',
+  website text not null default '',
+  area text not null default '',
+  notes text not null default '',
+  source text not null default 'manual',
+  place_id text unique,
+  message text not null default '',
+  contacted_at timestamptz,
+  contacts integer not null default 0,
+  follow_up_at timestamptz,
+  lead_id integer
+);
+create index if not exists prospects_status_idx on prospects (status);
+create index if not exists prospects_phone_idx on prospects (phone);
 `;

@@ -4,6 +4,7 @@ import { logout } from "../actions";
 
 const links = [
   { href: "/admin", label: "Leads" },
+  { href: "/admin/prospects", label: "Prospects" },
   { href: "/admin/calendar", label: "Calendar" },
   { href: "/admin/settings", label: "Settings" },
 ];
